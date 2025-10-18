@@ -1,0 +1,161 @@
+{% extends "main/dashboard.html" %}
+
+{% block sidenav %}
+<a href="{% url 'dashboard' %}"><i class="bi bi-speedometer2 me-2"></i><span>Dashboard</span></a>
+<a href="{% url 'music' %}"><i class="bi bi-music-note-beamed me-2"></i><span>My Music</span></a>
+<a href="{% url 'analytics' %}" class="active"><i class="bi bi-graph-up-arrow me-2"></i><span>Analytics</span></a>
+<a href="#"><i class="bi bi-cash-coin me-2"></i><span>Earnings</span></a>
+<a href="#"><i class="bi bi-badge-ad me-2"></i><span>Ads</span></a>
+<a href="#"><i class="bi bi-music-note-beamed me-2"></i></i><span>Artist</span></a>
+<a href="{% url "listen_music" %}"><i class="bi bi-headphones me-2"></i></i></i><span>Listen</span></a>
+<a href="#"><i class="bi bi-people me-2"></i><span>Viewers</span></a>
+<a href="#"><i class="bi bi-gear me-2"></i><span>Settings</span></a>
+{% endblock sidenav %}
+
+{% block maincontent %}
+<div class="container-fluid mt-4">
+  <h3 class="mb-4"><i class="bi bi-graph-up-arrow"></i> Analytics Overview</h3>
+
+  <!-- Stats Cards -->
+  <div class="row g-4 mb-4">
+    <div class="col-md-3">
+      <div class="card text-center shadow-sm">
+        <div class="card-body">
+          <i class="bi bi-headphones fs-1 text-primary"></i>
+          <h5 class="mt-2">Total Artists</h5>
+          <h3>25</h3>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card text-center shadow-sm">
+        <div class="card-body">
+          <i class="bi bi-people fs-1 text-success"></i>
+          <h5 class="mt-2">Listeners</h5>
+          <h3>1,240</h3>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card text-center shadow-sm">
+        <div class="card-body">
+          <i class="bi bi-cash-coin fs-1 text-warning"></i>
+          <h5 class="mt-2">Revenue</h5>
+          <h3>$4,120</h3>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card text-center shadow-sm">
+        <div class="card-body">
+          <i class="bi bi-music-note-list fs-1 text-danger"></i>
+          <h5 class="mt-2">Active Tracks</h5>
+          <h3>120</h3>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Charts -->
+  <div class="row g-4 mb-4">
+    <div class="col-md-6">
+      <div class="card shadow-sm p-3">
+        <h5>Plays per Day</h5>
+        <canvas id="playsChart" height="200"></canvas>
+      </div>
+    </div>
+    <div class="col-md-6">
+      <div class="card shadow-sm p-3">
+        <h5>Revenue per Ad Type</h5>
+        <canvas id="revenueChart" height="200"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- Top Tracks Table -->
+  <div class="card shadow-sm p-3">
+    <h5>Top Tracks</h5>
+    <table class="table table-hover mt-3">
+      <thead class="table-light">
+        <tr>
+          <th>#</th>
+          <th>Track</th>
+          <th>Artist</th>
+          <th>Plays</th>
+          <th>Revenue</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>1</td>
+          <td>Song A</td>
+          <td>Artist 1</td>
+          <td>1,240</td>
+          <td>$120</td>
+        </tr>
+        <tr>
+          <td>2</td>
+          <td>Song B</td>
+          <td>Artist 2</td>
+          <td>980</td>
+          <td>$100</td>
+        </tr>
+        <tr>
+          <td>3</td>
+          <td>Song C</td>
+          <td>Artist 3</td>
+          <td>860</td>
+          <td>$85</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Charts.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+  const playsCtx = document.getElementById('playsChart').getContext('2d');
+  new Chart(playsCtx, {
+    type: 'line',
+    data: {
+      labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+      datasets: [{
+        label: 'Plays',
+        data: [120, 150, 90, 200, 170, 190, 220],
+        borderColor: 'rgba(54, 162, 235, 1)',
+        backgroundColor: 'rgba(54, 162, 235, 0.2)',
+        fill: true,
+        tension: 0.4
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: { legend: { display: false } },
+      scales: { y: { beginAtZero: true } }
+    }
+  });
+
+  const revenueCtx = document.getElementById('revenueChart').getContext('2d');
+  new Chart(revenueCtx, {
+    type: 'bar',
+    data: {
+      labels: ['Video Ads', 'Banner Ads', 'Interstitial'],
+      datasets: [{
+        label: 'Revenue',
+        data: [1200, 900, 700],
+        backgroundColor: [
+          'rgba(255, 99, 132, 0.7)',
+          'rgba(54, 162, 235, 0.7)',
+          'rgba(255, 206, 86, 0.7)'
+        ]
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: { legend: { display: false } },
+      scales: { y: { beginAtZero: true } }
+    }
+  });
+</script>
+{% endblock maincontent %}

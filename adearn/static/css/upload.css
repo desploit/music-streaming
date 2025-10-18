@@ -1,0 +1,12 @@
+.upload-card {
+  max-width: 60cm; /* imepanuliwa */
+  width: 40cm;
+  margin-top: 40px;
+}
+
+@media (max-width: 768px) {
+  .upload-card {
+    max-width: 100%;
+    padding: 1.5rem;
+  }
+}

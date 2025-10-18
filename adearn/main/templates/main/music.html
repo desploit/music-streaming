@@ -1,0 +1,114 @@
+{% extends "main/dashboard.html" %}
+{% load duration_tags %}
+
+
+ {% block sidenav %}
+    <a href="{% url "dashboard" %}" ><i class="bi bi-speedometer2 me-2"></i><span>Dashboard</span></a>
+    <a href="{% url "music" %}" class="active"><i class="bi bi-music-note-beamed me-2"></i><span>My Music</span></a>
+    <a href="{% url "analytics" %}"><i class="bi bi-graph-up-arrow me-2"></i><span>Analytics</span></a>
+    <a href="#"><i class="bi bi-cash-coin me-2"></i><span>Earnings</span></a>
+    <a href="#"><i class="bi bi-badge-ad me-2"></i><span>Ads</span></a>
+    <a href="#"><i class="bi bi-music-note-beamed me-2"></i></i><span>Artist</span></a>
+    <a href="{% url "listen_music" %}"><i class="bi bi-headphones me-2"></i></i></i><span>Listen</span></a>
+    <a href="#"><i class="bi bi-people me-2"></i><span>Viewers</span></a>
+    <a href="#"><i class="bi bi-gear me-2"></i><span>Settings</span></a>
+  {% endblock sidenav %}
+
+{% block maincontent %}
+
+
+
+  <!-- Stats Row -->
+  <div class="d-flex gap-3 flex-wrap mb-4">
+    <div class="stats-card flex-fill">
+      <small>Total Tracks</small>
+      <h4>58</h4>
+    </div>
+    <div class="stats-card flex-fill">
+      <small>Total Plays</small>
+      <h4>24,530</h4>
+    </div>
+    <div class="stats-card flex-fill">
+      <small>Total Earnings</small>
+      <h4>$4,120</h4>
+    </div>
+  </div>
+
+  <!-- Music Table -->
+  <!-- Music Table -->
+<div class="d-flex justify-content-between align-items-center mt-4 mb-3">
+  <!-- Search bar -->
+  <div class="input-group w-50">
+    <span class="input-group-text"><i class="bi bi-search"></i></span>
+    <input type="text" id="songSearch" class="form-control" placeholder="Search song title or artist...">
+  </div>
+
+  <!-- Upload new song button -->
+  <a href="{% url 'upload_song' %}" class="btn btn-danger">
+    <i class="bi bi-cloud-upload me-1"></i> Upload New Song
+  </a>
+</div>
+
+<!-- Music Table -->
+<div class="music-table mt-3">
+  <table class="table table-hover align-middle">
+    <thead class="table-light">
+      <tr>
+        <th>#</th>
+        <th>Cover</th>
+        <th>Title</th>
+        <th>Artist</th>
+        <th>Duration</th>
+        <th>Plays</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody id="songTable">
+      {% for song in songs %}
+        <tr>
+          <td>{{ forloop.counter }}</td>
+          <td><img src="{{ song.cover_image.url }}" alt="Track Cover" style="width: 50px; height: 50px; object-fit: cover; border-radius: 8px;"></td>
+          <td>{{ song.title }}</td>
+          <td>{{ song.artist }}</td>
+          <td>{{ song.duration|duration_mmss }}</td>
+          <td>12,340</td>
+          <td class="action-btns">
+            <button class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil"></i></button>
+            <button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+          </td>
+        </tr>
+      {% empty %}
+        <tr>
+          <td colspan="7" class="text-center text-muted">No songs found.</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<!-- Search Script -->
+<script>
+  const searchInput = document.getElementById('songSearch');
+  const songTable = document.getElementById('songTable');
+  searchInput.addEventListener('keyup', function() {
+    const searchValue = this.value.toLowerCase();
+    const rows = songTable.getElementsByTagName('tr');
+
+    for (let i = 0; i < rows.length; i++) {
+      const title = rows[i].getElementsByTagName('td')[2]?.textContent.toLowerCase();
+      const artist = rows[i].getElementsByTagName('td')[3]?.textContent.toLowerCase();
+
+      if (title?.includes(searchValue) || artist?.includes(searchValue)) {
+        rows[i].style.display = '';
+      } else {
+        rows[i].style.display = 'none';
+      }
+    }
+  });
+</script>
+
+
+
+
+
+{% endblock maincontent %}

@@ -1,0 +1,279 @@
+{% extends "main/dashboard.html" %}
+{% load static %}
+{% load duration_tags %}
+
+{% block welcome_message %}
+<div class="alert alert-warning alert-dismissible fade show mt-3" role="alert" style="margin-left: 3cm;">
+  🎵 <strong>Welcome to AdTune!</strong> Ready to enjoy some amazing music? 
+  Collect your bonus by listening to your favorite tracks today!
+  <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+</div>
+{% endblock welcome_message %}
+
+{% block sidenav %}
+<a href="{% url "dashboard" %}"><i class="bi bi-speedometer2 me-2"></i><span>Dashboard</span></a>
+<a href="{% url "music" %}"><i class="bi bi-music-note-beamed me-2"></i><span>My Music</span></a>
+<a href="{% url "analytics" %}"><i class="bi bi-graph-up-arrow me-2"></i><span>Analytics</span></a>
+<a href="#"><i class="bi bi-cash-coin me-2"></i><span>Earnings</span></a>
+<a href="#"><i class="bi bi-badge-ad me-2"></i><span>Ads</span></a>
+<a href="#"><i class="bi bi-music-note-beamed me-2"></i><span>Artist</span></a>
+<a href="{% url "listen_music" %}" class="active"><i class="bi bi-headphones me-2"></i><span>Listen</span></a>
+<a href="#"><i class="bi bi-people me-2"></i><span>Viewers</span></a>
+<a href="#"><i class="bi bi-gear me-2"></i><span>Settings</span></a>
+{% endblock sidenav %}
+
+{% block maincontent %}
+<!-- Latest Songs Horizontal Scroll -->
+<div class="mt-4" style="margin-left: 3cm;">
+  <h4>Latest music listen and enjoy</h4>
+
+  <div class="position-relative">
+    <div id="scroll-container" class="d-flex overflow-x-auto scroll-snap py-2 px-5">
+      {% for song in songs %}
+      <div class="card shadow-sm me-3 flex-shrink-0 scroll-snap-align-start" style="width:200px; border-radius:12px;">
+        <img src="{% static 'images/music_icon.png' %}" class="card-img-top" alt="{{ song.title }}" style="height:200px; object-fit:cover; border-radius:12px 12px 0 0;">
+        <div class="card-body d-flex flex-column">
+          <h5 class="card-title text-truncate">{{ song.title }}</h5>
+          <p class="card-text text-muted mb-2 text-truncate">{{ song.artist.get_fullname }}</p>
+          <div class="mt-auto d-flex justify-content-between align-items-center">
+            <span class="badge bg-secondary">{{ song.duration|duration_mmss }}</span>
+            <button class="btn btn-sm btn-outline-success play-btn" data-index="{{ forloop.counter0 }}">
+              <i class="bi bi-play-fill"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+      {% empty %}
+      <p class="text-center text-muted">No songs available.</p>
+      {% endfor %}
+    </div>
+
+    <button class="btn btn-outline-primary position-absolute top-50 start-0 translate-middle-y" 
+            id="scroll-prev" style="height:50px; width:50px; border-radius:50%; z-index:5;">
+      <i class="bi bi-chevron-left"></i>
+    </button>
+    <button class="btn btn-outline-primary position-absolute top-50 end-0 translate-middle-y" 
+            id="scroll-next" style="height:50px; width:50px; border-radius:50%; z-index:5;">
+      <i class="bi bi-chevron-right"></i>
+    </button>
+  </div>
+</div>
+
+<style>
+.scroll-snap {
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+.scroll-snap::-webkit-scrollbar {
+  display: none;
+}
+.scroll-snap > .scroll-snap-align-start {
+  scroll-snap-align: start;
+}
+</style>
+
+<!-- Music Player + Song Library -->
+<div class="container-fluid mt-4 mb-5" >
+  <div class="row" style="height:10cm; align-items:flex-start;">
+    <!-- Left: Music Player -->
+    <div class="col-md-4 d-flex justify-content-center mt-4">
+      {% if songs %}
+      {% with current_song=songs.0 %}
+      <div class="music-player bg-light rounded shadow-lg p-3" style="width:320px;">
+        <div class="d-flex justify-content-center mb-3">
+          <img id="cover" src="{{ current_song.cover_image.url }}" alt="Cover" style="width:280px; height:280px; object-fit:cover; border-radius:10px;">
+        </div>
+        <div class="text-center mb-3">
+          <h5 id="track-title" class="mb-1 fw-bold">{{ current_song.title }}</h5>
+          <p id="track-artist" class="mb-0 text-muted">{{ current_song.artist.get_fullname }}</p>
+        </div>
+        <audio id="audio-player" src="{{ current_song.file.url }}"></audio>
+        <div class="d-flex justify-content-center align-items-center gap-3 mb-2">
+          <button id="prev-btn" class="btn btn-outline-primary btn-sm rounded-circle"><i class="bi bi-skip-start-fill"></i></button>
+          <button id="play-btn" class="btn btn-outline-success btn-lg rounded-circle"><i class="bi bi-play-fill"></i></button>
+          <button id="next-btn" class="btn btn-outline-primary btn-sm rounded-circle"><i class="bi bi-skip-end-fill"></i></button>
+        </div>
+        <div class="progress mb-2" style="height:8px; border-radius:4px; overflow:hidden;">
+          <div id="progress-bar" class="bg-primary" style="width:0%; height:100%;"></div>
+        </div>
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <div class="d-flex align-items-center gap-2">
+            <span id="current-time" class="small text-muted">0:00</span> / 
+            <span id="duration" class="small text-muted">{{ current_song.duration|duration_mmss }}</span>
+          </div>
+          <div class="d-flex align-items-center gap-2">
+            <i class="bi bi-headphones"></i>
+            <input type="range" id="volume" min="0" max="1" step="0.01" value="1" style="width:100px;">
+          </div>
+        </div>
+      </div>
+      {% endwith %}
+      {% else %}
+      <p class="text-center text-muted">No songs available.</p>
+      {% endif %}
+    </div>
+
+    <!-- Right: Songs Library -->
+    <div class="col-md-8 mt-4" style="height: 13.5cm;">
+      <div class="bg-light rounded shadow-sm p-3 h-100 d-flex flex-column">
+        <h5 class="fw-bold mb-3"><i class="bi bi-music-note-list"></i> All Songs</h5>
+        <input type="text" id="search-input" class="form-control mb-3" placeholder="Search by title or artist...">
+        <div class="song-library flex-grow-1 overflow-auto">
+          <ul class="list-group" id="song-list">
+            {% for song in songs %}
+            <li class="list-group-item d-flex justify-content-between align-items-center song-item" 
+                data-index="{{ forloop.counter0 }}" style="cursor:pointer;">
+              <div>
+                <strong class="song-title">{{ song.title }}</strong><br>
+                <small class="text-muted song-artist">{{ song.artist.get_fullname }}</small>
+              </div>
+              <span class="badge bg-secondary">{{ song.duration|duration_mmss }}</span>
+            </li>
+            {% endfor %}
+          </ul>
+          <p id="no-results" class="text-center text-muted mt-3 d-none">No results found.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// Songs array
+const songs = [
+  {% for song in songs %}
+  {
+    title: "{{ song.title|escapejs }}",
+    artist: "{{ song.artist.get_fullname|escapejs }}",
+    file: "{{ song.file.url }}",
+    cover: "{{ song.cover_image.url }}",
+    duration: "{{ song.duration|duration_mmss }}"
+  }{% if not forloop.last %},{% endif %}
+  {% endfor %}
+];
+
+const audioPlayer = document.getElementById("audio-player");
+const playBtn = document.getElementById("play-btn");
+const nextBtn = document.getElementById("next-btn");
+const prevBtn = document.getElementById("prev-btn");
+const trackTitle = document.getElementById("track-title");
+const trackArtist = document.getElementById("track-artist");
+const coverImg = document.getElementById("cover");
+const durationElem = document.getElementById("duration");
+const progressBar = document.getElementById("progress-bar");
+const currentTimeElem = document.getElementById("current-time");
+const volumeSlider = document.getElementById("volume");
+const songListEl = document.getElementById("song-list");
+const playButtons = document.querySelectorAll(".play-btn");
+
+audioPlayer.volume = volumeSlider.value;
+let currentPlayingIndex = 0;
+
+// Load song to main player
+function loadSong(index){
+  const song = songs[index];
+  audioPlayer.src = song.file;
+  trackTitle.textContent = song.title;
+  trackArtist.textContent = song.artist;
+  coverImg.src = song.cover;
+  durationElem.textContent = song.duration;
+  audioPlayer.load();
+
+  document.querySelectorAll(".song-item").forEach(el => el.classList.remove("bg-danger","text-white"));
+  const selected = songListEl.querySelector(`[data-index='${index}']`);
+  if(selected){
+    selected.classList.add("bg-danger","text-white");
+    selected.scrollIntoView({block:"nearest", behavior:"smooth"});
+  }
+
+  playButtons.forEach((btn, idx)=>{
+    if(idx===index) btn.innerHTML='<i class="bi bi-pause-fill"></i>';
+    else btn.innerHTML='<i class="bi bi-play-fill"></i>';
+  });
+
+  currentPlayingIndex=index;
+}
+
+// Card play click
+playButtons.forEach((btn, idx)=>{
+  btn.addEventListener("click", ()=>{
+    if(currentPlayingIndex===idx && !audioPlayer.paused){
+      audioPlayer.pause();
+      btn.innerHTML='<i class="bi bi-play-fill"></i>';
+      playBtn.innerHTML='<i class="bi bi-play-fill"></i>';
+    } else {
+      loadSong(idx);
+      audioPlayer.play();
+      playBtn.innerHTML='<i class="bi bi-pause-fill"></i>';
+    }
+  });
+});
+
+// Main player play/pause
+playBtn.addEventListener("click", ()=>{
+  if(audioPlayer.paused){
+    audioPlayer.play();
+    playBtn.innerHTML='<i class="bi bi-pause-fill"></i>';
+    playButtons[currentPlayingIndex].innerHTML='<i class="bi bi-pause-fill"></i>';
+  } else {
+    audioPlayer.pause();
+    playBtn.innerHTML='<i class="bi bi-play-fill"></i>';
+    playButtons[currentPlayingIndex].innerHTML='<i class="bi bi-play-fill"></i>';
+  }
+});
+
+// Progress bar
+audioPlayer.addEventListener("timeupdate", ()=>{
+  if(!audioPlayer.duration) return;
+  const percent=(audioPlayer.currentTime/audioPlayer.duration)*100;
+  progressBar.style.width=percent+"%";
+  const m=Math.floor(audioPlayer.currentTime/60);
+  const s=Math.floor(audioPlayer.currentTime%60);
+  currentTimeElem.textContent=`${m}:${s.toString().padStart(2,'0')}`;
+});
+
+// Autoplay next
+audioPlayer.addEventListener("ended", ()=>{
+  const next=(currentPlayingIndex+1)%songs.length;
+  loadSong(next);
+  audioPlayer.play();
+});
+
+// Volume control
+volumeSlider.addEventListener("input", ()=>{
+  audioPlayer.volume=volumeSlider.value;
+});
+
+// Click song list
+songListEl.addEventListener("click",(e)=>{
+  const li=e.target.closest(".song-item");
+  if(!li) return;
+  const idx=parseInt(li.dataset.index);
+  loadSong(idx);
+  audioPlayer.play();
+  playBtn.innerHTML='<i class="bi bi-pause-fill"></i>';
+});
+
+// Horizontal scroll
+const scrollContainer=document.getElementById("scroll-container");
+document.getElementById("scroll-next").addEventListener("click", ()=>{scrollContainer.scrollBy({left:220, behavior:'smooth'})});
+document.getElementById("scroll-prev").addEventListener("click", ()=>{scrollContainer.scrollBy({left:-220, behavior:'smooth'})});
+
+// Search filter
+const searchInput=document.getElementById("search-input");
+const noResults=document.getElementById("no-results");
+searchInput.addEventListener("input", ()=>{
+  const query=searchInput.value.trim().toLowerCase();
+  let anyVisible=false;
+  document.querySelectorAll(".song-item").forEach(item=>{
+    const title=item.querySelector(".song-title").textContent.toLowerCase();
+    const artist=item.querySelector(".song-artist").textContent.toLowerCase();
+    const matches=title.includes(query)||artist.includes(query);
+    if(matches){item.classList.remove("d-none"); anyVisible=true;}
+    else item.classList.add("d-none");
+  });
+  noResults.classList.toggle("d-none", anyVisible);
+});
+</script>
+{% endblock maincontent %}
